@@ -2,6 +2,7 @@
 
 One room-availability feature built twice, in React/TypeScript and in Appsmith, against the same requirements and tests.
 
+- Code-based app: https://lipionix-room-checke-7km7.bolt.host
 - Low-code app: https://app.appsmith.com/app/room-availability-checker/page1-6b0bf5556358679b6759d5d9
 - Report: [docs/Practice12_Chernov_Alexandr.pdf](docs/Practice12_Chernov_Alexandr.pdf)
 - Requirements and test cases: [docs/requirements.md](docs/requirements.md)
