@@ -1,0 +1,4 @@
+[build]
+  base = "code-based"
+  command = "npm ci && npm run build"
+  publish = "dist"
