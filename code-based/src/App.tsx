@@ -8,27 +8,14 @@ import {
   ROOM_A101,
   type AvailabilityResult,
 } from './availability'
-import {
-  deriveReasonCode,
-  explainAvailability,
-  mockExplainAdapter,
-  type ExplainInput,
-} from './explain'
 
 function App() {
   const [startInput, setStartInput] = useState('11:00')
   const [endInput, setEndInput] = useState('12:00')
   const [result, setResult] = useState<AvailabilityResult | null>(null)
-  const [explanation, setExplanation] = useState<string | null>(null)
-  const [explaining, setExplaining] = useState(false)
-
-  function resetExplanation() {
-    setExplanation(null)
-  }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    resetExplanation()
     setResult(
       checkAvailability(
         ROOM_A101,
@@ -36,24 +23,6 @@ function App() {
         FIXED_NOW,
       ),
     )
-  }
-
-  async function handleExplain() {
-    if (!result) return
-    setExplaining(true)
-    const input: ExplainInput = {
-      roomLabel: ROOM_A101.name,
-      start: startInput,
-      end: endInput,
-      isAvailable: result.verdict === 'Available',
-      reasonCode: deriveReasonCode(
-        result.verdict === 'Available',
-        result.reasons,
-      ),
-    }
-    const text = await explainAvailability(input, mockExplainAdapter)
-    setExplanation(text)
-    setExplaining(false)
   }
 
   return (
@@ -106,8 +75,7 @@ function App() {
                 onChange={(event) => {
                   setStartInput(event.target.value)
                   setResult(null)
-                  resetExplanation()
-                }}
+                              }}
               />
             </div>
             <div>
@@ -125,8 +93,7 @@ function App() {
                 onChange={(event) => {
                   setEndInput(event.target.value)
                   setResult(null)
-                  resetExplanation()
-                }}
+                              }}
               />
             </div>
           </div>
@@ -151,27 +118,9 @@ function App() {
                   ))}
                 </ul>
               )}
-              <button
-                type="button"
-                className="explain-toggle"
-                onClick={handleExplain}
-                disabled={explaining}
-              >
-                {explaining ? 'Explaining…' : 'Explain availability'}
-              </button>
             </div>
           )}
         </div>
-
-        {explanation && (
-          <section className="explain-panel" aria-labelledby="explain-title">
-            <h2 id="explain-title">AI-generated explanation (mock)</h2>
-            <p className="muted explain-disclaimer">
-              The status above is the confirmed decision.
-            </p>
-            <p className="explain-text">{explanation}</p>
-          </section>
-        )}
       </section>
     </main>
   )

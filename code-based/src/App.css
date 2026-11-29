@@ -162,51 +162,6 @@ button:focus-visible {
   border-color: #7b8794;
 }
 
-.explain-toggle {
-  margin-top: 12px;
-  padding: 8px 16px;
-  color: #0f766e;
-  background: #ffffff;
-  border: 1px solid #0f766e;
-  border-radius: 8px;
-  font-weight: 600;
-  transition: background-color 0.15s ease, color 0.15s ease;
-}
-
-.explain-toggle:hover:not(:disabled) {
-  background: #0f766e;
-  color: #ffffff;
-}
-
-.explain-toggle:disabled {
-  opacity: 0.6;
-  cursor: progress;
-}
-
-.explain-panel {
-  margin-top: 16px;
-  padding: 16px;
-  background: #f0fdfa;
-  border: 1px solid #0f766e;
-  border-radius: 8px;
-}
-
-.explain-panel h2 {
-  margin: 0 0 4px;
-  font-size: 1rem;
-  color: #115e59;
-}
-
-.explain-disclaimer {
-  font-size: 0.8125rem;
-  margin-bottom: 8px;
-}
-
-.explain-text {
-  margin: 0;
-  color: #1a202c;
-}
-
 @media (max-width: 480px) {
   .page {
     padding: 24px 12px;
