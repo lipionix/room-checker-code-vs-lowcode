@@ -1,16 +1,18 @@
 # Smart Campus room availability checker
 
-A single-room availability checker for a fictional campus. Enter a start and
-end time to see whether the room is available, based on fixed booking rules.
+Code-based solution of the shared contract in [`../docs/requirements.md`](../docs/requirements.md).
+Enter a start time, a duration and the room status to get availability,
+a reason code and a message. Data is fictional and read-only.
 
-## Booking rules
+## Structure
 
-- Times are 24-hour `HH:MM`. `24:00` is allowed as an end time.
-- Start must be before end.
-- Start must not be in the past (relative to a fixed current time).
-- A booking may not be longer than 120 minutes.
-- A blocked room is always unavailable.
-- The slot must not overlap any existing booking.
+| File | Layer |
+|---|---|
+| `src/validation.ts` | input validation (start time, duration) |
+| `src/availability.ts` | fixed data, overlap calculation and the Practice 11 `checkAvailability` |
+| `src/checker.ts` | contract: `checkSlot(input) -> { available, reasonCode, message }` |
+| `src/App.tsx`, `src/App.css` | UI display, responsive down to 375 px |
+| `src/checker.test.ts` | shared test cases T1–T8 |
 
 ## Scripts
 
