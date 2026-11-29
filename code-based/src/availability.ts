@@ -49,6 +49,13 @@ export function parseTime(value: string): number {
   return Number(match[1]) * 60 + Number(match[2])
 }
 
+export function findConflict(
+  bookings: readonly Booking[],
+  { start, end }: TimeRange,
+): Booking | undefined {
+  return bookings.find((booking) => start < booking.end && booking.start < end)
+}
+
 export function checkAvailability(
   room: Room,
   range: TimeRange,
@@ -78,9 +85,7 @@ export function checkAvailability(
     reasons.push(`${room.name} is blocked.`)
   }
 
-  const conflict = room.bookings.find(
-    (booking) => start < booking.end && booking.start < end,
-  )
+  const conflict = findConflict(room.bookings, range)
   if (conflict) {
     reasons.push(
       `Overlaps an existing booking from ${formatTime(conflict.start)} to ${formatTime(conflict.end)}.`,
