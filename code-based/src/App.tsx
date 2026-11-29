@@ -1,35 +1,41 @@
 import { useState, type FormEvent } from 'react'
 import './App.css'
-import {
-  checkAvailability,
-  FIXED_NOW,
-  formatTime,
-  parseTime,
-  ROOM_A101,
-  type AvailabilityResult,
-} from './availability'
+import { FIXED_NOW, formatTime, ROOM_A101 } from './availability'
+import { checkSlot, isValidationError, type CheckResult } from './checker'
+import { MAX_DURATION_MINUTES } from './validation'
+
+const START_ERRORS = new Set(['INVALID_START', 'PAST_START'])
+const DURATION_ERRORS = new Set(['INVALID_DURATION', 'ENDS_AFTER_MIDNIGHT'])
+
+function resultTitle(result: CheckResult): string {
+  if (isValidationError(result.reasonCode)) return 'Invalid input'
+  return result.available ? 'Available' : 'Unavailable'
+}
+
+function resultClass(result: CheckResult): string {
+  if (isValidationError(result.reasonCode)) return 'result-invalid'
+  return result.available ? 'result-available' : 'result-unavailable'
+}
 
 function App() {
-  const [startInput, setStartInput] = useState('11:00')
-  const [endInput, setEndInput] = useState('12:00')
-  const [result, setResult] = useState<AvailabilityResult | null>(null)
+  const [startTime, setStartTime] = useState('12:00')
+  const [durationMinutes, setDurationMinutes] = useState('60')
+  const [blocked, setBlocked] = useState(false)
+  const [result, setResult] = useState<CheckResult | null>(null)
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    setResult(
-      checkAvailability(
-        ROOM_A101,
-        { start: parseTime(startInput), end: parseTime(endInput) },
-        FIXED_NOW,
-      ),
-    )
+    setResult(checkSlot({ startTime, durationMinutes, blocked }))
   }
+
+  const startInvalid = result !== null && START_ERRORS.has(result.reasonCode)
+  const durationInvalid = result !== null && DURATION_ERRORS.has(result.reasonCode)
 
   return (
     <main className="page">
       <section className="panel" aria-labelledby="room-title">
         <h1 id="room-title">Room availability</h1>
-        <p className="muted">{ROOM_A101.name}</p>
+        <p className="muted">{ROOM_A101.name} · fictional data</p>
 
         <dl className="facts">
           <div>
@@ -37,69 +43,77 @@ function App() {
             <dd>{formatTime(FIXED_NOW)}</dd>
           </div>
           <div>
-            <dt>Room status</dt>
-            <dd>{ROOM_A101.blocked ? 'Blocked' : 'Open'}</dd>
+            <dt>Maximum duration</dt>
+            <dd>{MAX_DURATION_MINUTES} min</dd>
           </div>
         </dl>
 
         <section className="section" aria-labelledby="bookings-title">
           <h2 id="bookings-title">Existing bookings</h2>
-          {ROOM_A101.bookings.length === 0 ? (
-            <p className="muted">No bookings.</p>
-          ) : (
-            <ul className="bookings">
-              {ROOM_A101.bookings.map((booking) => (
-                <li key={`${booking.start}-${booking.end}`}>
-                  {formatTime(booking.start)} to {formatTime(booking.end)}
-                </li>
-              ))}
-            </ul>
-          )}
+          <ul className="bookings" data-testid="bookings">
+            {ROOM_A101.bookings.map((booking) => (
+              <li key={`${booking.start}-${booking.end}`}>
+                {formatTime(booking.start)} to {formatTime(booking.end)}
+              </li>
+            ))}
+          </ul>
         </section>
 
-        <form className="section" onSubmit={handleSubmit}>
+        <form className="section" onSubmit={handleSubmit} noValidate>
           <h2>Check a time</h2>
           <div className="form-grid">
             <div>
-              <label htmlFor="start-time">Start</label>
+              <label htmlFor="start-time">Start time</label>
               <input
                 id="start-time"
-                name="start"
                 type="text"
                 inputMode="numeric"
                 placeholder="HH:MM"
                 maxLength={5}
                 autoComplete="off"
-                aria-describedby="time-hint"
-                value={startInput}
+                aria-describedby="start-hint"
+                aria-invalid={startInvalid}
+                value={startTime}
                 onChange={(event) => {
-                  setStartInput(event.target.value)
+                  setStartTime(event.target.value)
                   setResult(null)
-                              }}
+                }}
               />
+              <p id="start-hint" className="hint">24-hour HH:MM</p>
             </div>
             <div>
-              <label htmlFor="end-time">End</label>
+              <label htmlFor="duration">Duration (minutes)</label>
               <input
-                id="end-time"
-                name="end"
+                id="duration"
                 type="text"
                 inputMode="numeric"
-                placeholder="HH:MM"
-                maxLength={5}
+                maxLength={4}
                 autoComplete="off"
-                aria-describedby="time-hint"
-                value={endInput}
+                aria-describedby="duration-hint"
+                aria-invalid={durationInvalid}
+                value={durationMinutes}
                 onChange={(event) => {
-                  setEndInput(event.target.value)
+                  setDurationMinutes(event.target.value)
                   setResult(null)
-                              }}
+                }}
               />
+              <p id="duration-hint" className="hint">1 to {MAX_DURATION_MINUTES}</p>
+            </div>
+            <div>
+              <label htmlFor="room-status">Room status</label>
+              <select
+                id="room-status"
+                value={blocked ? 'blocked' : 'open'}
+                onChange={(event) => {
+                  setBlocked(event.target.value === 'blocked')
+                  setResult(null)
+                }}
+              >
+                <option value="open">Open</option>
+                <option value="blocked">Blocked</option>
+              </select>
             </div>
           </div>
-          <p id="time-hint" className="hint">
-            Use 24-hour HH:MM. 24:00 is allowed as an end time.
-          </p>
           <button type="submit" className="primary">
             Check availability
           </button>
@@ -107,17 +121,10 @@ function App() {
 
         <div className="result-region" role="status" aria-live="polite">
           {result && (
-            <div
-              className={`result ${result.verdict === 'Available' ? 'result-available' : 'result-unavailable'}`}
-            >
-              <p className="result-title">{result.verdict}</p>
-              {result.reasons.length > 0 && (
-                <ul>
-                  {result.reasons.map((reason) => (
-                    <li key={reason}>{reason}</li>
-                  ))}
-                </ul>
-              )}
+            <div className={`result ${resultClass(result)}`} data-testid="result">
+              <p className="result-title">{resultTitle(result)}</p>
+              <p className="result-message">{result.message}</p>
+              <p className="result-code">Reason code: {result.reasonCode}</p>
             </div>
           )}
         </div>

@@ -9,7 +9,7 @@
 
 .panel {
   width: 100%;
-  max-width: 520px;
+  max-width: 640px;
   background: #ffffff;
   border: 1px solid #d9e0e6;
   border-radius: 12px;
@@ -79,7 +79,7 @@ dd {
 
 .form-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
 }
 
@@ -90,7 +90,8 @@ label {
   font-weight: 600;
 }
 
-input {
+input,
+select {
   width: 100%;
   box-sizing: border-box;
   padding: 10px 12px;
@@ -127,7 +128,13 @@ button.primary:hover {
   background: #115e59;
 }
 
+input[aria-invalid='true'] {
+  border-color: #b45309;
+  border-width: 2px;
+}
+
 input:focus-visible,
+select:focus-visible,
 button:focus-visible {
   outline: 3px solid #0f766e;
   outline-offset: 2px;
@@ -145,15 +152,26 @@ button:focus-visible {
   font-weight: 600;
 }
 
-.result ul {
+.result-message {
   margin: 8px 0 0;
-  padding-left: 20px;
+}
+
+.result-code {
+  margin: 8px 0 0;
+  font-size: 0.8125rem;
+  font-family: ui-monospace, monospace;
 }
 
 .result-available {
   color: #115e59;
   background: #f0fdfa;
   border-color: #0f766e;
+}
+
+.result-invalid {
+  color: #78350f;
+  background: #fffbeb;
+  border-color: #b45309;
 }
 
 .result-unavailable {
